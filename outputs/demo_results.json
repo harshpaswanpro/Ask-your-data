@@ -1,0 +1,67 @@
+[
+  {
+    "n": 1,
+    "question": "What is the fraud rate by incident severity?",
+    "interpretation": "Fraud rate (% of claims that are fraudulent) | grouped by incident severity",
+    "sql": "SELECT incident_severity, ROUND(100.0 * AVG(fraud_flag), 1) AS fraud_rate_pct, COUNT(*) AS n_claims\nFROM claims\nGROUP BY incident_severity\nORDER BY fraud_rate_pct DESC, incident_severity",
+    "notes": [],
+    "table_md": "| incident_severity | fraud_rate_pct | n_claims |\n|---|---|---|\n| Major Damage | 60.5 | 276 |\n| Total Loss | 12.9 | 280 |\n| Minor Damage | 10.7 | 354 |\n| Trivial Damage | 6.7 | 90 |",
+    "chart": "outputs/charts/what_is_the_fraud_rate_by_incident_severity.png"
+  },
+  {
+    "n": 2,
+    "question": "How many claims were filed in each state?",
+    "interpretation": "Number of claims | grouped by incident state",
+    "sql": "SELECT incident_state, COUNT(*) AS claims\nFROM claims\nGROUP BY incident_state\nORDER BY claims DESC, incident_state",
+    "notes": [],
+    "table_md": "| incident_state | claims |\n|---|---|\n| NY | 262 |\n| SC | 248 |\n| WV | 217 |\n| NC | 110 |\n| VA | 110 |\n| PA | 30 |\n| OH | 23 |",
+    "chart": "outputs/charts/how_many_claims_were_filed_in_each_state.png"
+  },
+  {
+    "n": 3,
+    "question": "What is the average claim amount by incident type?",
+    "interpretation": "Average claim amount | grouped by incident type",
+    "sql": "SELECT incident_type, ROUND(AVG(total_claim_amount), 2) AS avg_total_claim_amount, COUNT(*) AS n_claims\nFROM claims\nGROUP BY incident_type\nORDER BY avg_total_claim_amount DESC, incident_type",
+    "notes": [],
+    "table_md": "| incident_type | avg_total_claim_amount | n_claims |\n|---|---|---|\n| Single Vehicle Collision | 64,445.46 | 403 |\n| Multi-vehicle Collision | 61,637.02 | 419 |\n| Vehicle Theft | 5,517.23 | 94 |\n| Parked Car | 5,308.21 | 84 |",
+    "chart": "outputs/charts/what_is_the_average_claim_amount_by_incident_type.png"
+  },
+  {
+    "n": 4,
+    "question": "Show the top 5 hobbies by fraud rate",
+    "interpretation": "Fraud rate (% of claims that are fraudulent) | grouped by hobby | highest first, top 5",
+    "sql": "SELECT insured_hobbies, ROUND(100.0 * AVG(fraud_flag), 1) AS fraud_rate_pct, COUNT(*) AS n_claims\nFROM claims\nGROUP BY insured_hobbies\nHAVING COUNT(*) >= 10\nORDER BY fraud_rate_pct DESC, insured_hobbies\nLIMIT 5",
+    "notes": [
+      "Ranking ignores groups with fewer than 10 claims (too small to be reliable)."
+    ],
+    "table_md": "| insured_hobbies | fraud_rate_pct | n_claims |\n|---|---|---|\n| chess | 82.6 | 46 |\n| cross-fit | 74.3 | 35 |\n| yachting | 30.2 | 53 |\n| board-games | 29.2 | 48 |\n| polo | 27.7 | 47 |",
+    "chart": "outputs/charts/show_the_top_5_hobbies_by_fraud_rate.png"
+  },
+  {
+    "n": 5,
+    "question": "What is the average annual premium by age group?",
+    "interpretation": "Average annual premium | grouped by age group",
+    "sql": "SELECT age_group, ROUND(AVG(policy_annual_premium), 2) AS avg_policy_annual_premium, COUNT(*) AS n_claims\nFROM claims\nGROUP BY age_group\nORDER BY age_group",
+    "notes": [],
+    "table_md": "| age_group | avg_policy_annual_premium | n_claims |\n|---|---|---|\n| 18-29 | 1,241.33 | 155 |\n| 30-39 | 1,254.67 | 400 |\n| 40-49 | 1,276.34 | 318 |\n| 50-59 | 1,234.31 | 100 |\n| 60+ | 1,215.8 | 27 |",
+    "chart": "outputs/charts/what_is_the_average_annual_premium_by_age_group.png"
+  },
+  {
+    "n": 6,
+    "question": "What is the total claim amount of fraudulent claims in Ohio?",
+    "interpretation": "Total claim amount | where Incident state = OH and fraudulent claims only",
+    "sql": "SELECT ROUND(SUM(total_claim_amount), 2) AS sum_total_claim_amount\nFROM claims\nWHERE incident_state = 'OH' AND fraud_flag = 1",
+    "notes": [],
+    "table_md": "| sum_total_claim_amount |\n|---|\n| 581,190 |",
+    "chart": null
+  },
+  {
+    "n": 7,
+    "question": "How many major damage claims are over 60000?",
+    "interpretation": "Number of claims | where claim amount > 60,000 and Incident severity = Major Damage",
+    "sql": "SELECT COUNT(*) AS claims\nFROM claims\nWHERE total_claim_amount > 60000 AND incident_severity = 'Major Damage'",
+    "notes": [],
+    "table_md": "| claims |\n|---|\n| 163 |",
+    "chart": null
+  }
+]
